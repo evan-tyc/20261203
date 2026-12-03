@@ -3,9 +3,311 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>作業版</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        color: #f1f1f1;
+      }
+      .bg {
+        width: 100%;
+        height: 100dvh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #444444;
+      }
+      button {
+        border: 0;
+        border-radius: 30px;
+        font-size: 20px;
+        letter-spacing: 0.12em;
+        font-weight: 700;
+        padding: 16px 32px;
+        cursor: pointer;
+        transition:
+          transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1),
+          box-shadow 0.12s cubic-bezier(0.2, 0.8, 0.2, 1),
+          background-color 0.15s;
+        &:hover {
+          background-color: #6b0096;
+          color: #f1f1f1;
+          transform: translateY(-2px);
+          box-shadow:
+            0 8px 0 #450061,
+            0 14px 20px rgba(0, 0, 0, 0.5),
+            inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+        &:active {
+          background-color: #450061;
+          color: #d8c8e0;
+          transform: translateY(6px);
+          box-shadow:
+            0 0 0 #38004f,
+            0 2px 4px rgba(0, 0, 0, 0.3),
+            inset 0 4px 6px #190024,
+            inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+        }
+      }
+      #home,
+      #game {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      h1 {
+        font-size: 32px;
+        letter-spacing: 0.1em;
+      }
+      .demo {
+        font-size: 20px;
+        letter-spacing: 0.06em;
+      }
+      #box-all {
+        border-radius: 20px;
+        width: 500px;
+        height: 500px;
+        background-color: #444444;
+        outline: 3px solid #f1f1f1;
+        padding: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        cursor: pointer;
+      }
+      /* 這一個一定會有變化 */
+      .box {
+        border-radius: 15px;
+        border: 5px solid #444444;
+        /* 有變化 */
+        background: green;
+        /* 有變化 */
+        width: 50%;
+        /* 有變化 */
+        height: 50%;
+      }
+      /* 這一個一定會有變化 */
+      .answer {
+        /* 有變化 */
+        opacity: 0.7;
+      }
+      .hide {
+        display: none !important;
+      }
+      .time-bar {
+        width: 500px; /* 和 #box-all 同寬 */
+        height: 14px;
+        background-color: #666666;
+        border-radius: 7px;
+        overflow: hidden;
+      }
+      .time-bar-fill {
+        width: 100%;
+        height: 100%;
+        background-color: #4caf50;
+        border-radius: 7px;
+        transition:
+          width 0.3s,
+          background-color 0.3s;
+      }
+      .time-area {
+        width: 300px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .msg {
+        font-size: 20px;
+        letter-spacing: 0.06em;
+        padding: 0 16px;
+      }
+    </style>
   </head>
+
   <body>
-    <h1>測試</h1>
+    <!-- =============首頁區============= -->
+    <section id="home" class="bg">
+      <h1>絕對色感</h1>
+      <button type="button" class="start">開始</button>
+      <button type="button" class="go hide">繼續</button>
+    </section>
+    <!-- =============遊戲區============= -->
+    <section id="game" class="bg hide">
+      <div class="msg-area">
+        <span class="level-msg msg">關卡 2 x 2</span>
+        <span class="score-msg msg">目前 0 分</span>
+      </div>
+      <div class="time-bar">
+        <div class="time-bar-fill"></div>
+      </div>
+      <div id="box-all"></div>
+      <div class="time-area">
+        <div class="demo">100</div>
+        <button type="button" class="pause">暫停</button>
+      </div>
+    </section>
+
+    <script>
+      // =============首頁區=============
+
+      const home = document.querySelector("#home");
+      const game = document.querySelector("#game");
+      const start = document.querySelector(".start");
+      const pause = document.querySelector(".pause");
+      const go = document.querySelector(".go");
+      const demo = document.querySelector(".demo");
+      const h1 = document.querySelector("h1");
+      const timeBar = document.querySelector(".time-bar-fill");
+      const maxPlayTime = 30;
+      let playTime = maxPlayTime;
+      let myInterval;
+
+      start.addEventListener("click", function () {
+        resetGame();
+        home.classList.add("hide");
+        game.classList.remove("hide");
+        //要先放時間
+        // demo.textContent = playTime;
+        //開始計時事件
+        myInterval = setInterval(showTime, 1000);
+      });
+
+      pause.addEventListener("click", function () {
+        h1.textContent = "遊戲暫停";
+        home.classList.remove("hide");
+        go.classList.remove("hide");
+        game.classList.add("hide");
+        start.classList.add("hide");
+        clearInterval(myInterval);
+      });
+
+      go.addEventListener("click", function () {
+        home.classList.add("hide");
+        game.classList.remove("hide");
+        myInterval = setInterval(showTime, 1000);
+      });
+
+      function showTime() {
+        playTime--;
+        demo.textContent = playTime;
+        updateTimeBar();
+        if (playTime <= 0) {
+          // 換到封面
+          home.classList.remove("hide");
+          game.classList.add("hide");
+          go.classList.add("hide");
+          start.classList.remove("hide");
+          h1.textContent = `最終得分 ${score} 分`;
+          start.textContent = "重新開始";
+          // playTime = maxPlayTime;
+          clearInterval(myInterval);
+        }
+      }
+
+      // =============遊戲區=============
+
+      // 1.找出程式產生的小盒子要放在哪裡
+      const boxAll = document.querySelector("#box-all");
+      let level = 2;
+      let score = 0;
+      // 過關次數
+      let levelPlayCount = 0;
+      // 用來產生box的函式
+      creatBoxes();
+      function creatBoxes() {
+        // 2.設一個變數來放要產生的內容，最後再放到innerhtml上
+        let content = "";
+        let size = 100 / level; // box的長寬%
+        // 3.產生一個答案的box(0,1,2,3)
+        let randomIndex = Math.floor(Math.random() * level * level);
+        for (let i = 0; i < level * level; i++) {
+          if (i === randomIndex) {
+            // 產生答案box
+            content += `<div class="box answer"></div>`;
+          } else {
+            // 產生一般box
+            content += `<div class="box"></div>`;
+          }
+        }
+
+        // 將產生的盒子放進html
+        boxAll.innerHTML = content;
+        document.querySelector(".level-msg").textContent =
+          `關卡 ${level} x ${level}`;
+        // 改變所有盒子的顏色與大小
+        const boxTotal = document.querySelectorAll(".box");
+        // 事先拿到該關卡的顏色
+        const newColor = getColor();
+        boxTotal.forEach((box) => {
+          box.style.backgroundColor = newColor;
+          box.style.width = `${size}%`;
+          box.style.height = `${size}%`;
+        });
+
+        // 判斷是否點擊答案box
+        function findAnswerEvent() {
+          // 只有點到答案box才有反應
+          const answerBox = document.querySelector(".answer");
+          const scoreMsg = document.querySelector(".score-msg");
+
+          let opacity = 0.7 + (level - 2) * 0.01;
+          answerBox.style.opacity = opacity;
+          answerBox.addEventListener("click", function () {
+            levelPlayCount++;
+            score += level;
+            console.log("得分", score);
+            scoreMsg.textContent = `目前 ${score} 分`;
+            // 過關次數>=level才進下一關
+            if (levelPlayCount >= level) {
+              level++;
+              levelPlayCount = 0;
+              // 增加關卡難度，改變答案box的透明度
+            }
+            // 重新產生下一關
+            creatBoxes();
+          });
+        }
+
+        // 產生隨機顏色的函式
+        function getColor() {
+          const r = Math.floor(Math.random() * 255);
+          const g = Math.floor(Math.random() * 255);
+          const b = Math.floor(Math.random() * 255);
+          const newcolor = `rgb(${r},${g},${b})`;
+          return newcolor;
+        }
+        findAnswerEvent();
+      }
+      // 依剩餘時間更新時間條的長度和顏色
+      function updateTimeBar() {
+        const ratio = playTime / maxPlayTime; // 1 → 0
+        timeBar.style.width = `${ratio * 100}%`;
+
+        if (ratio > 0.6) {
+          timeBar.style.backgroundColor = "#4caf50"; // 綠
+        } else if (ratio > 0.4) {
+          timeBar.style.backgroundColor = "#ffeb3b"; // 黃
+        } else if (ratio > 0.2) {
+          timeBar.style.backgroundColor = "#ff9800"; // 橘
+        } else {
+          timeBar.style.backgroundColor = "#f44336"; // 紅
+        }
+      }
+
+      // 開新的一局前呼叫
+      function resetGame() {
+        playTime = maxPlayTime;
+        level = 2;
+        score = 0;
+        levelPlayCount = 0;
+        demo.textContent = playTime;
+        document.querySelector(".score-msg").textContent = "目前 0 分";
+        updateTimeBar();
+        creatBoxes(); // 重新產生第一關，關卡文字也會一起更新
+      }
+    </script>
   </body>
 </html>
